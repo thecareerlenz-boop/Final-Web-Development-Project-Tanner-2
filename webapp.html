@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8ef">
+  <title>2048 — Join the numbers</title>
+  <link rel="stylesheet" href="css/fromscratch.css">
+  <style>
+    :root { --page:#f4efe5; --ink:#263238; --board:#bbada0; --empty:#cdc1b4; }
+    * { box-sizing:border-box; }
+    body { min-height:100vh; background:var(--page); color:var(--ink); }
+    .page-layout { width:min(100% - 2rem, 760px); }
+    .game-card { grid-column:1 / -1; }
+    .game-header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    h1 { margin:0; color:#37634b; font-family:Arial,sans-serif; font-size:clamp(3.4rem, 15vw, 5rem); line-height:1; letter-spacing:-5px; }
+    .scores { display:flex; gap:6px; }
+    .score-box { min-width:78px; padding:7px 12px 6px; border-radius:4px; background:#bbada0; color:#fff; text-align:center; font-weight:700; }
+    .score-box small { display:block; color:#eee4da; font-size:.72rem; letter-spacing:.7px; text-transform:uppercase; }
+    .score-box span { display:block; font-size:1.45rem; line-height:1.25; }
+    .intro { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:18px 0 20px; }
+    .intro p { margin:0; font-size:1rem; line-height:1.5; }
+    button { border:0; border-radius:5px; background:#37634b; color:white; font:700 1rem Arial,sans-serif; cursor:pointer; }
+    button:hover { background:#263238; }
+    button:focus-visible, a:focus-visible { outline:3px solid #edc22e; outline-offset:3px; }
+    .new-game { flex:none; padding:12px 16px; }
+    .board-wrap { position:relative; }
+    .board { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; padding:12px; width:100%; aspect-ratio:1; border-radius:6px; background:var(--board); touch-action:none; }
+    .cell { display:flex; align-items:center; justify-content:center; min-width:0; border-radius:4px; background:rgba(238,228,218,.35); font-weight:700; font-size:clamp(1.6rem, 9vw, 3rem); }
+    .v2{background:#eee4da;color:#776e65}.v4{background:#ede0c8;color:#776e65}.v8{background:#f2b179;color:#fff}.v16{background:#f59563;color:#fff}.v32{background:#f67c5f;color:#fff}.v64{background:#f65e3b;color:#fff}.v128{background:#edcf72;color:#fff;font-size:clamp(1.35rem,7vw,2.4rem)}.v256{background:#edcc61;color:#fff;font-size:clamp(1.35rem,7vw,2.4rem)}.v512{background:#edc850;color:#fff;font-size:clamp(1.35rem,7vw,2.4rem)}.v1024,.v2048{background:#edc53f;color:#fff;font-size:clamp(1.1rem,6vw,2rem)}.vhigh{background:#3c3a32;color:#fff;font-size:clamp(1.1rem,6vw,2rem)}
+    .overlay { position:absolute; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; gap:12px; border-radius:6px; background:rgba(238,228,218,.82); text-align:center; }
+    .overlay.show { display:flex; }
+    .overlay h2 { margin:0; font-size:2.5rem; }
+    .overlay p { margin:0 0 4px; font-size:1.2rem; }
+    .overlay button { padding:12px 18px; }
+    .below { margin:19px 0 0; line-height:1.5; }
+    .directions { display:grid; grid-template-columns:repeat(3,54px); justify-content:center; gap:6px; margin:14px auto 0; }
+    .directions button { width:54px; height:48px; font-size:1.2rem; }
+    .directions .empty { visibility:hidden; }
+    .back { display:inline-block; margin-top:24px; color:#37634b; font-weight:700; text-decoration:underline; }
+    .board { background:#bbada0; }
+    .intro { margin-top:18px; }
+    @media(max-width:420px) { .board{gap:8px;padding:8px}.intro p{font-size:.9rem}.score-box{min-width:66px;padding-inline:8px} }
+  </style>
+</head>
+<body>
+  <nav class="site-menu" aria-label="Main menu">
+    <a href="index.html">Home</a><a href="webapp.html">AI Page</a><a href="fromscratch.html">Scratch Page</a>
+  </nav>
+  <main class="page-layout">
+    <section class="content-card game-card">
+    <header class="game-header"><h1>2048</h1><div class="scores" aria-label="Game scores"><div class="score-box"><small>Score</small><span id="score">0</span></div><div class="score-box"><small>Best</small><span id="best">0</span></div></div></header>
+    <section class="intro"><p><strong>Join the numbers and get to the <b>2048 tile!</b></strong><br>Choose a direction to make your move: click ↑, ↓, ←, or → below.</p><button class="new-game" id="restart">New Game</button></section>
+    <div class="board-wrap"><div class="board" id="board" role="grid" aria-label="2048 game board"></div><div class="overlay" id="overlay" role="dialog" aria-live="polite"><h2>Game over!</h2><p>Your final score: <strong id="final-score">0</strong></p><button id="play-again">Try again</button></div></div>
+    <p class="below"><strong>How to play:</strong> Click a direction below (or use your keyboard). Tiles with the same number merge when they touch. Each move adds a new tile. Keep merging to reach 2048!</p>
+    <div class="directions" aria-label="Move controls"><span class="empty"></span><button data-dir="up" aria-label="Move up">↑</button><span class="empty"></span><button data-dir="left" aria-label="Move left">←</button><button data-dir="down" aria-label="Move down">↓</button><button data-dir="right" aria-label="Move right">→</button></div>
+    <a class="back" href="index.html">← Back to the main page</a>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const boardEl=document.getElementById('board'), scoreEl=document.getElementById('score'), bestEl=document.getElementById('best'), overlay=document.getElementById('overlay');
+      let grid, score=0, over=false;
+      let best=Number(localStorage.getItem('2048-best')||0); bestEl.textContent=best;
+      function spawn(){const spots=[];grid.forEach((row,r)=>row.forEach((v,c)=>{if(!v)spots.push([r,c])}));if(spots.length){const [r,c]=spots[Math.floor(Math.random()*spots.length)];grid[r][c]=Math.random()<.9?2:4}}
+      function render(){boardEl.innerHTML='';grid.flat().forEach(v=>{const cell=document.createElement('div');cell.className='cell'+(v?' v'+v:'');if(v>2048)cell.className='cell vhigh';cell.setAttribute('role','gridcell');cell.textContent=v||'';boardEl.appendChild(cell)});scoreEl.textContent=score;bestEl.textContent=best}
+      function start(){grid=Array.from({length:4},()=>Array(4).fill(0));score=0;over=false;overlay.classList.remove('show');spawn();spawn();render()}
+      function lineFor(dir,index){let a=[];for(let i=0;i<4;i++)a.push(dir==='left'?grid[index][i]:dir==='right'?grid[index][3-i]:dir==='up'?grid[i][index]:grid[3-i][index]);return a}
+      function putLine(dir,index,a){for(let i=0;i<4;i++){if(dir==='left')grid[index][i]=a[i];else if(dir==='right')grid[index][3-i]=a[i];else if(dir==='up')grid[i][index]=a[i];else grid[3-i][index]=a[i]}}
+      function move(dir){if(over)return;let changed=false;for(let n=0;n<4;n++){const old=lineFor(dir,n), packed=old.filter(Boolean), next=[];for(let i=0;i<packed.length;i++){if(packed[i]===packed[i+1]){const merged=packed[i]*2;next.push(merged);score+=merged;i++}else next.push(packed[i])}while(next.length<4)next.push(0);if(next.some((v,i)=>v!==old[i]))changed=true;putLine(dir,n,next)}if(!changed)return;if(score>best){best=score;localStorage.setItem('2048-best',best)}spawn();render();if(!canMove()){over=true;document.getElementById('final-score').textContent=score;overlay.classList.add('show')}}
+      function canMove(){if(grid.some(row=>row.includes(0)))return true;for(let r=0;r<4;r++)for(let c=0;c<4;c++)if((r<3&&grid[r][c]===grid[r+1][c])||(c<3&&grid[r][c]===grid[r][c+1]))return true;return false}
+      document.addEventListener('keydown',e=>{const dirs={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(dirs[e.key]){e.preventDefault();move(dirs[e.key])}});
+      document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>move(b.dataset.dir)));
+      document.getElementById('restart').addEventListener('click',start);document.getElementById('play-again').addEventListener('click',start);
+      let touch=null;boardEl.addEventListener('touchstart',e=>{const t=e.changedTouches[0];touch=[t.clientX,t.clientY]},{passive:true});boardEl.addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch[0],dy=t.clientY-touch[1];if(Math.max(Math.abs(dx),Math.abs(dy))>24)move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));touch=null},{passive:true});
+      start();
+    })();
+  </script>
+</body>
+</html>

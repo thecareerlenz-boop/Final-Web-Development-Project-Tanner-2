@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><!-- From Scratch Page --></title>
+    <link rel="stylesheet" href="css/fromscratch.css">
+</head>
+<body>
+    <nav class="site-menu" aria-label="Main menu">
+        <a href="index.html">Home</a>
+        <a href="webapp.html">AI Page</a>
+        <a href="fromscratch.html">Scratch Page</a>
+    </nav>
+
+    <header class="hero" id="top">
+     
+        <h1> Scratch Page </h1>
+        <p>Tableau, Youtube and a List</p>
+    </header>
+
+    <main class="page-layout">
+        <div class="content-card" id="details">
+           
+            <h2>Travel Bucklist</h2>
+            <p>A few of the many place on my list</p>
+
+            <!-- Nested-list example: add list text inside the empty li elements. -->
+            <ol>
+                <li>
+                   Asia
+                    <ul>
+                        <li>Thailand</li>
+                        <li>Japan</li>
+                    </ul>
+                </li>
+                <li>Europe</li>
+            </ol>
+        </div>
+
+        <div class="content-card image-card">
+            <h2>Travel Photo Gallery</h2>
+            <div class="carousel" aria-label="Travel photo carousel">
+                <img class="carousel-image" src="assets/img/globe.jpg" alt="Globe">
+                <img class="carousel-image" src="assets/img/map.jpg" alt="Map" hidden>
+                <img class="carousel-image" src="assets/img/travel.jpg" alt="Travel" hidden>
+                <div class="carousel-controls">
+                    <button type="button" id="previous-photo" aria-label="Previous photo">Previous</button>
+                    <span id="photo-count" aria-live="polite">1 of 3</span>
+                    <button type="button" id="next-photo" aria-label="Next photo">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-card video-card">
+            <h2>Inspirational Video</h2>
+           
+            <iframe src="https://www.youtube.com/embed/J_f07c7AFqM" title="50 Best Places to Visit in Asia" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+
+        <div class="content-card tableau-card">
+            <h2>Tableau Project</h2>
+            <div class='tableauPlaceholder' id='viz1796698980029' style='position: relative'><noscript><a href='#'><img alt=' ' src='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Ta&#47;TableauProject_17941196009510&#47;Sheet9&#47;1_rss.png' style='border: none' /></a></noscript><object class='tableauViz'  style='display:none;'><param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> <param name='embed_code_version' value='3' /> <param name='site_root' value='' /><param name='name' value='TableauProject_17941196009510&#47;Sheet9' /><param name='tabs' value='yes' /><param name='toolbar' value='yes' /><param name='static_image' value='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Ta&#47;TableauProject_17941196009510&#47;Sheet9&#47;1.png' /> <param name='animate_transition' value='yes' /><param name='display_static_image' value='yes' /><param name='display_spinner' value='yes' /><param name='display_overlay' value='yes' /><param name='display_count' value='yes' /><param name='language' value='en-US' /></object></div>                <script type='text/javascript'>                    var divElement = document.getElementById('viz1796698980029');                    var vizElement = divElement.getElementsByTagName('object')[0];                    vizElement.style.width='100%';vizElement.style.height=(divElement.offsetWidth*0.75)+'px';                    var scriptElement = document.createElement('script');                    scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';                    vizElement.parentNode.insertBefore(scriptElement, vizElement);                </script>
+
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <a href="#top">Back to top</a>
+    </footer>
+    <script>
+        const photos = Array.from(document.querySelectorAll('.carousel-image'));
+        const photoCount = document.getElementById('photo-count');
+        let currentPhoto = 0;
+
+        function showPhoto(index) {
+            currentPhoto = (index + photos.length) % photos.length;
+            photos.forEach((photo, i) => { photo.hidden = i !== currentPhoto; });
+            photoCount.textContent = `${currentPhoto + 1} of ${photos.length}`;
+        }
+
+        document.getElementById('previous-photo').addEventListener('click', () => showPhoto(currentPhoto - 1));
+        document.getElementById('next-photo').addEventListener('click', () => showPhoto(currentPhoto + 1));
+    </script>
+</body>
+</html>
